@@ -1,0 +1,5 @@
+[
+  {"id": "Equipment", "cost": 120000, "years": 5},
+  {"id": "Furniture", "cost": 45000, "years": 3},
+  {"id": "Computer", "cost": 90000, "years": 4}
+]

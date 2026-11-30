@@ -1,0 +1,63 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          tools: composer:2.11.2
+          coverage: none
+      - run: |
+          composer validate --strict
+          find src tests examples -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -n tests/run.php
+      - name: Test independent Composer installation
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          composer init --name=fixture/galaxy-db --no-interaction
+          composer config repositories.galaxy-db '{"type":"path","url":"'${GITHUB_WORKSPACE}'","options":{"symlink":false,"versions":{"denetorus/galaxy-db":"0.1.0"}}}'
+          composer require denetorus/galaxy-db:0.1.0 --no-interaction --no-plugins --no-scripts
+          composer check-platform-reqs
+          composer dump-autoload --optimize --strict-psr
+          php -n vendor/denetorus/galaxy-db/tests/run.php vendor/autoload.php
+          php -n vendor/denetorus/galaxy-db/examples/select.php vendor/autoload.php
+  postgres:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['15', '19']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture-only-not-a-secret
+          POSTGRES_DB: galaxy_db_acceptance_a1b2c3d4
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixture -d galaxy_db_acceptance_a1b2c3d4"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      GALAXY_DB_TEST_DSN: pgsql:host=127.0.0.1;port=5432;dbname=galaxy_db_acceptance_a1b2c3d4
+      GALAXY_DB_TEST_USER: fixture
+      GALAXY_DB_TEST_PASSWORD: fixture-only-not-a-secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql
+          coverage: none
+      - run: php tests/postgres.php

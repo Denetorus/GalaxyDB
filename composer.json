@@ -1,0 +1,17 @@
+{
+  "name": "denetorus/galaxy-db",
+  "description": "Independent tabular data access with a structured array query API.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Galaxy\\DB\\": "src/"
+    }
+  },
+  "suggest": {
+    "ext-pdo_pgsql": "Required only for PostgresAdapter."
+  }
+}
