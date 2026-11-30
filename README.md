@@ -6,7 +6,7 @@ GalaxyDB reads and changes tabular data through one PHP interface. You describe 
 
 ## Run your first JSON query
 
-Use PHP 8.4 or later. Run `composer install` in the root of your local package checkout, then create `employees.json` there with sample data.
+Use PHP 8.4 or later. In your project, install version 0.1.0 from [Packagist](https://packagist.org/packages/denetorus/galaxy-db) with `composer require denetorus/galaxy-db:0.1.0`. Then create `employees.json` next to `vendor/` with this sample data.
 
 ~~~json
 [

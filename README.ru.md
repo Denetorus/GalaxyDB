@@ -6,7 +6,7 @@ GalaxyDB читает и изменяет табличные данные чер
 
 ## Первый запрос к JSON
 
-Нужен PHP 8.4 или новее. Для локальной копии пакета выполните `composer install` в его корне. Создайте там файл `employees.json` с тестовыми данными.
+Нужен PHP 8.4 или новее. В своём проекте установите версию 0.1.0 из [Packagist](https://packagist.org/packages/denetorus/galaxy-db) командой `composer require denetorus/galaxy-db:0.1.0`. Затем создайте рядом с `vendor/` файл `employees.json` с тестовыми данными.
 
 ~~~json
 [
