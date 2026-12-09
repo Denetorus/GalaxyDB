@@ -12,6 +12,7 @@
     }
   },
   "suggest": {
-    "ext-pdo_pgsql": "Required only for PostgresAdapter."
+    "ext-pdo_pgsql": "Required only for PostgresAdapter.",
+    "ext-pdo_sqlite": "Required only for SqliteAdapter."
   }
 }

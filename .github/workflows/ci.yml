@@ -23,12 +23,34 @@ jobs:
           mkdir "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer"
           composer init --name=fixture/galaxy-db --no-interaction
-          composer config repositories.galaxy-db '{"type":"path","url":"'${GITHUB_WORKSPACE}'","options":{"symlink":false,"versions":{"denetorus/galaxy-db":"0.1.0"}}}'
-          composer require denetorus/galaxy-db:0.1.0 --no-interaction --no-plugins --no-scripts
+          composer config repositories.galaxy-db '{"type":"path","url":"'${GITHUB_WORKSPACE}'","options":{"symlink":false,"versions":{"denetorus/galaxy-db":"0.2.0"}}}'
+          composer require denetorus/galaxy-db:0.2.0 --no-interaction --no-plugins --no-scripts
           composer check-platform-reqs
           composer dump-autoload --optimize --strict-psr
           php -n vendor/denetorus/galaxy-db/tests/run.php vendor/autoload.php
           php -n vendor/denetorus/galaxy-db/examples/select.php vendor/autoload.php
+  sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite
+          tools: composer:2.11.2
+          coverage: none
+      - name: Test SQLite from an independent Composer installation
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          composer init --name=fixture/galaxy-db-sqlite --no-interaction
+          composer config repositories.galaxy-db '{"type":"path","url":"'${GITHUB_WORKSPACE}'","options":{"symlink":false,"versions":{"denetorus/galaxy-db":"0.2.0"}}}'
+          composer require denetorus/galaxy-db:0.2.0 denetorus/galaxy-db-migration-sqlite:^0.1.0 --no-interaction --no-plugins --no-scripts
+          composer check-platform-reqs
+          php vendor/denetorus/galaxy-db/tests/sqlite.php vendor/autoload.php
+
   postgres:
     runs-on: ubuntu-latest
     strategy:

@@ -1,12 +1,12 @@
 # GalaxyDB
 
-GalaxyDB reads and changes tabular data through one PHP interface. You describe the tables and pass queries as arrays. Use JSON for local data or pass an open PDO connection to the PostgreSQL adapter.
+GalaxyDB reads and changes tabular data through one PHP interface. You describe the tables and pass queries as arrays. Use a JSON file or pass an open PDO connection to the PostgreSQL or SQLite adapter.
 
-[Русский](README.ru.md) · [ADR‑001](docs/adr/ADR-001-GalaxyDB.md)
+[Русский](README.ru.md) · [ADR‑001](docs/adr/ADR-001-GalaxyDB.md) · [ADR‑002: SQLite and shared PDO](docs/adr/ADR-002-SqliteAdapter.md)
 
 ## Run your first JSON query
 
-Use PHP 8.4 or later. In your project, install version 0.1.0 from [Packagist](https://packagist.org/packages/denetorus/galaxy-db) with `composer require denetorus/galaxy-db:0.1.0`. Then create `employees.json` next to `vendor/` with this sample data.
+Use PHP 8.4 or later. In your project, install the 0.2 series after release from [Packagist](https://packagist.org/packages/denetorus/galaxy-db) with `composer require denetorus/galaxy-db:^0.2.0`. Then create `employees.json` next to `vendor/` with this sample data.
 
 ~~~json
 [
@@ -85,10 +85,16 @@ After the update, `$result->affectedRows` is `1` and `$row['gross']` is `9500`. 
 
 ## Choose an adapter
 
+Enable only the PDO driver for the SQL adapter you use. JSON requires neither PDO driver. The migration packages are optional and used in the SQLite integration test.
+
 | Source | What to provide | What to expect |
 |---|---|---|
 | JSON | A file containing an array of objects and a `TableSchema` for each table. | The adapter reads the full file. Writers must cooperate with its file lock. An I/O failure during a write can leave incomplete contents. `upsertRow()` is unavailable. |
 | PostgreSQL | `pdo_pgsql`, an open PDO connection and definitions for existing tables. | Atomic primary-key `upsertRow()` is available. The caller controls any external transaction. [PostgreSQL setup](POSTGRES.md) |
+| SQLite | `pdo_sqlite`, SQLite 3.35 or later, an open PDO connection and definitions for existing tables in `main`. | Pass the connection and the list of `TableSchema` objects to `new SqliteAdapter($pdo, $tables)`. Foreign keys are enabled. The caller controls any external transaction. [SQLite setup](SQLITE.md) |
+
+`SqliteAdapter` is in the `Galaxy\DB\Adapter` namespace. Prepare the database schema before making queries with the adapter.
+The SQLite integration test uses the published GalaxyDBMigrationSqlite package as a test dependency: `php tests/sqlite.php tests/autoload.php <migration-autoload.php>`.
 
 ## Reference
 
